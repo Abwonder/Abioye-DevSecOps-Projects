@@ -51,6 +51,18 @@ if (box) {
   box.classList.add("ready");
 }
 
+// Recover the text one byte at a time, from the end, once it is on screen.
+const bytes = document.getElementById("bytes");
+if (bytes && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const cells = [...bytes.children];
+  new IntersectionObserver((seen, watch) => {
+    if (!seen.some((s) => s.isIntersecting)) return;
+    watch.disconnect();
+    cells.forEach((c) => { c.textContent = c.dataset.hex; c.classList.remove("got"); });
+    cells.reverse().forEach((c, n) => setTimeout(() => { c.textContent = c.dataset.plain; c.classList.add("got"); }, 500 + n * 90));
+  }, { threshold: 0.5 }).observe(bytes);
+}
+
 // Load YouTube only when someone asks for the video.
 document.querySelectorAll("[data-video]").forEach((v) => {
   v.querySelector("a").addEventListener("click", (event) => {

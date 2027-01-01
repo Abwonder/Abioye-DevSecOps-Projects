@@ -1,8 +1,8 @@
 <section class="hero">
+  <h1>I find the hole, prove it, and show your developers the fix.</h1>
   <div class="intro">
-    <h1>I find the hole, prove it, and show your developers the fix.</h1>
     <p>I’m Abioye Oyatoye, a security engineer. I test web apps and APIs, harden cloud systems, and automate the checks that people forget.</p>
-    <p class="actions"><a class="button" href="{{root}}assets/sample-security-report.pdf">Read a sample report (PDF)</a> <a href="#contact">Contact me</a></p>
+    <p class="actions"><a class="button" href="{{root}}assets/sample-security-report.pdf">Read a sample report (PDF)</a> <a href="{{root}}cv/">See my CV</a></p>
   </div>
   <div class="finding" id="finding">
     <div class="picker" role="group" aria-label="Choose a finding">
@@ -27,57 +27,55 @@ Authorization: Bearer &lt;header&gt;.&lt;sub:2, role:admin&gt;.forged</code></pr
 
 <section class="band" id="work">
   <h2>Selected work</h2>
-  <ol class="work">
-    <li class="lead">
+  <article class="feature">
+    <div class="figure"><ol class="stair"><li style="--n:1">The code folder was public</li><li style="--n:2">Signup revealed who had an account</li><li style="--n:3">Users could edit their own plan</li><li style="--n:4">Users could edit their own role</li><li style="--n:5">The server trusted the login token</li><li style="--n:6">The admin API checked nothing</li></ol><p class="end">Every customer record, readable</p></div>
+    <div class="about">
       <h3><a href="{{root}}writing/six-vulnerabilities/">Six vulnerabilities in one React, Node and Supabase app</a></h3>
-      <p>Each mistake looked small. Together, they let me become an admin and read the whole database. This writeup follows the chain and gives the fix for each step.</p>
-      <p class="kind">Writeup of a production app. The company is not named.</p>
-    </li>
-    <li class="lead">
+      <p>Each mistake looked small. Together, they let me become an admin and read the whole database. The writeup follows the chain and gives the fix for each step.</p>
+      <p class="kind">A production app. The company is not named.</p>
+    </div>
+  </article>
+  <article class="feature flip">
+    <div class="figure"><div class="bytes" id="bytes" role="img" aria-label="Illustration: scrambled bytes turning into readable text, one at a time"><span data-plain="I" data-hex="fa" class="got">I</span><span data-plain="&nbsp;" data-hex="e0" class="got">&nbsp;</span><span data-plain="R" data-hex="b9" class="got">R</span><span data-plain="E" data-hex="9b" class="got">E</span><span data-plain="A" data-hex="0e" class="got">A</span><span data-plain="D" data-hex="80" class="got">D</span><span data-plain="&nbsp;" data-hex="d3" class="got">&nbsp;</span><span data-plain="&nbsp;" data-hex="6a" class="got">&nbsp;</span><span data-plain="T" data-hex="d5" class="got">T</span><span data-plain="H" data-hex="00" class="got">H</span><span data-plain="E" data-hex="bc" class="got">E</span><span data-plain="&nbsp;" data-hex="c6" class="got">&nbsp;</span><span data-plain="T" data-hex="31" class="got">T</span><span data-plain="E" data-hex="81" class="got">E</span><span data-plain="X" data-hex="83" class="got">X</span><span data-plain="T" data-hex="f6" class="got">T</span><span data-plain="W" data-hex="68" class="got">W</span><span data-plain="I" data-hex="01" class="got">I</span><span data-plain="T" data-hex="bb" class="got">T</span><span data-plain="H" data-hex="e6" class="got">H</span><span data-plain="O" data-hex="7c" class="got">O</span><span data-plain="U" data-hex="c9" class="got">U</span><span data-plain="T" data-hex="17" class="got">T</span><span data-plain="&nbsp;" data-hex="da" class="got">&nbsp;</span><span data-plain="T" data-hex="45" class="got">T</span><span data-plain="H" data-hex="70" class="got">H</span><span data-plain="E" data-hex="2c" class="got">E</span><span data-plain="&nbsp;" data-hex="36" class="got">&nbsp;</span><span data-plain="K" data-hex="10" class="got">K</span><span data-plain="E" data-hex="f1" class="got">E</span><span data-plain="Y" data-hex="3c" class="got">Y</span><span data-plain="." data-hex="90" class="got">.</span></div><p class="end">Illustration of the attack, last byte first</p></div>
+    <div class="about">
       <h3><a href="{{root}}writing/padding-oracle/">Reading encrypted pastes without the key</a></h3>
       <p>The encryption was strong. The error message was not. I used it to recover the text one byte at a time.</p>
-      <p class="kind">Writeup of a challenge app.</p>
-    </li>
-    <li>
-      <h3><a href="https://github.com/Abwonder/APIsec_pentest_labsetup">API testing lab in one script</a></h3>
-      <p>Bash scripts that turn a fresh Kali machine into an API testing lab, with Burp Suite, Postman, Arjun, Kiterunner and JWT Tool.</p>
-      <p class="kind">Code on GitHub</p>
-    </li>
-    <li>
-      <h3><a href="https://github.com/Abwonder/Abioye-DevSecOps-Projects/tree/main/DevSecOps/1.Cache-Poisoning-Lab">Web cache poisoning lab</a></h3>
-      <p>Four virtual machines with HAProxy, Varnish and Nginx, for practising cache attacks safely.</p>
-      <p class="kind">Code on GitHub</p>
-    </li>
-    <li>
-      <h3><a href="https://abwonder.github.io/docs-as-code-lab/">Developer docs with tests</a></h3>
-      <p>Documentation for a fictional incident API, with runnable examples, contract tests and automatic deployment. Built with AI assistance.</p>
-      <p class="kind">Live site</p>
-    </li>
-  </ol>
+      <p class="kind">A challenge app, built to be attacked.</p>
+    </div>
+  </article>
+  <ul class="more">
+    <li><h3><a href="https://github.com/Abwonder/APIsec_pentest_labsetup">API testing lab in one script</a></h3><p>Turns a fresh Kali machine into an API testing lab, with Burp Suite, Postman, Arjun, Kiterunner and JWT Tool.</p></li>
+    <li><h3><a href="https://github.com/Abwonder/Abioye-DevSecOps-Projects/tree/main/DevSecOps/1.Cache-Poisoning-Lab">Web cache poisoning lab</a></h3><p>Four virtual machines with HAProxy, Varnish and Nginx, for practising cache attacks safely.</p></li>
+    <li><h3><a href="https://abwonder.github.io/docs-as-code-lab/">Developer docs with tests</a></h3><p>Documentation for a fictional incident API, with runnable examples and contract tests. Built with AI assistance.</p></li>
+  </ul>
 </section>
 
-<section class="course">
-  <div>
-    <h2>I teach what I use</h2>
-    <p>Linux for security beginners is my free video series on HackTerminuX. Every lesson comes with something to try, and the newest notes end with a challenge.</p>
-    <p><a class="button" href="{{root}}linux/">See the Linux lessons</a></p>
+<section class="band tint" id="articles">
+  <div class="split">
+    <div><h2>Articles</h2><p>Guides for engineers who run cloud systems, published on the Reclear blog.</p><p><a class="button" href="{{root}}writing/">See all articles</a></p></div>
+    {{articles_latest}}
   </div>
-  <ul>
-    <li><a href="{{root}}linux/ip-basics/">ifconfig vs. ip</a></li>
-    <li><a href="{{root}}linux/dns-tutorial/">How DNS works</a></li>
-    <li><a href="{{root}}linux/apt-guide/">Managing software without breaking Kali</a></li>
+</section>
+
+<section class="band" id="teach">
+  <div class="heading"><h2>I teach what I use</h2><p>Linux for security beginners is my free video series on HackTerminuX. Every lesson comes with something to try. <a href="{{root}}linux/">See all the lessons</a></p></div>
+  <ul class="videos">
+    <li><a href="{{root}}linux/ip-basics/"><img src="{{root}}assets/video-ip.jpg" width="800" height="450" alt="" loading="lazy">ifconfig vs. ip</a></li>
+    <li><a href="{{root}}linux/dns-tutorial/"><img src="{{root}}assets/video-dns.jpg" width="800" height="450" alt="" loading="lazy">How DNS works</a></li>
+    <li><a href="{{root}}linux/apt-guide/"><img src="{{root}}assets/video-apt.jpg" width="800" height="450" alt="" loading="lazy">Managing software without breaking Kali</a></li>
   </ul>
 </section>
 
 <section class="band" id="experience">
-  <h2>Experience</h2>
+  <div class="heading"><h2>Experience</h2><p><a href="{{root}}cv/">Read or download my full CV</a></p></div>
+  <div class="years" aria-hidden="true"><span><i style="left:7.5%">2023</i><i style="left:30.2%">2024</i><i style="left:52.8%">2025</i><i style="left:75.5%">2026</i></span></div>
   <ol class="jobs">
-    <li><p class="when">Mar 2026 to now</p><div><h3>Security Engineer and Solution Architect, MyNexTable</h3><p>Lead penetration testing across web, API, mobile and database. Harden cloud infrastructure, write incident runbooks and monitor performance with Datadog.</p></div></li>
-    <li><p class="when">Jan 2026 to now</p><div><h3>Co-founder, Reclear</h3><p>Write developer guides on infrastructure, security and AI governance for client companies.</p></div></li>
-    <li><p class="when">Jan to Dec 2026</p><div><h3>Security Engineer and Solution Architect, RentCrib</h3><p>Contract. Assessed APIs against the OWASP API Security Top 10 and gave the engineers steps to reproduce and fix each finding.</p></div></li>
-    <li><p class="when">Aug 2025 to Dec 2026</p><div><h3>Security Engineer, VigorCare</h3><p>Contract. Built the web and API testing plan for a telehealth platform. Reviewed its dashboard, database design, messaging and payment logic.</p></div></li>
-    <li><p class="when">Oct 2023 to Apr 2026</p><div><h3>DevOps Specialist and Cyber Threat Analyst, CyberSOC Africa</h3><p>Started as an intern. Wrote Microsoft Sentinel queries, tuned SIEM and EDR tools, and tested client systems. Built a Python monitor that checked client websites, saved evidence and opened tickets automatically.</p></div></li>
-    <li><p class="when">Sep 2022 to Nov 2023</p><div><h3>SOC and Penetration Testing Intern, ThinkCyber Nigeria</h3><p>Analysed logs and network traffic, and completed penetration testing labs.</p></div></li>
+    <li><p class="when">Mar 2026 to now</p><div><h3>Security Engineer and Solution Architect, MyNexTable</h3><p>Lead penetration testing across web, API, mobile and database. Harden cloud infrastructure, write incident runbooks and monitor performance with Datadog.</p></div><span class="span now" aria-hidden="true" style="--from:79.2%;--to:0.0%"></span></li>
+    <li><p class="when">Jan 2026 to now</p><div><h3>Co-founder, Reclear</h3><p>Write developer guides on infrastructure, security and AI governance for client companies.</p></div><span class="span now" aria-hidden="true" style="--from:75.5%;--to:0.0%"></span></li>
+    <li><p class="when">Jan to Dec 2026</p><div><h3>Security Engineer and Solution Architect, RentCrib</h3><p>Contract. Assessed APIs against the OWASP API Security Top 10 and gave the engineers steps to reproduce and fix each finding.</p></div><span class="span" aria-hidden="true" style="--from:75.5%;--to:1.9%"></span></li>
+    <li><p class="when">Aug 2025 to Dec 2026</p><div><h3>Security Engineer, VigorCare</h3><p>Contract. Built the web and API testing plan for a telehealth platform. Reviewed its dashboard, database design, messaging and payment logic.</p></div><span class="span" aria-hidden="true" style="--from:66.0%;--to:1.9%"></span></li>
+    <li><p class="when">Oct 2023 to Apr 2026</p><div><h3>DevOps Specialist and Cyber Threat Analyst, CyberSOC Africa</h3><p>Started as an intern. Wrote Microsoft Sentinel queries, tuned SIEM and EDR tools, and tested client systems. Built a Python monitor that checked client websites, saved evidence and opened tickets automatically.</p></div><span class="span" aria-hidden="true" style="--from:24.5%;--to:17.0%"></span></li>
+    <li><p class="when">Sep 2022 to Nov 2023</p><div><h3>SOC and Penetration Testing Intern, ThinkCyber Nigeria</h3><p>Analysed logs and network traffic, and completed penetration testing labs.</p></div><span class="span" aria-hidden="true" style="--from:0.0%;--to:71.7%"></span></li>
   </ol>
 </section>
 

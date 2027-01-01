@@ -14,6 +14,7 @@ import posixpath
 import re
 import shutil
 import sys
+from datetime import date
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -50,6 +51,20 @@ ARTICLES = [
      "How six small configuration mistakes in a production app joined up into full database access."),
     ("padding-oracle-aes-cbc.md", "writing/padding-oracle/",
      "How an error message let me read encrypted data without the key, in a challenge app."),
+]
+WRITEUP_TITLES = ["Six vulnerabilities in one React, Node and Supabase app", "Reading encrypted pastes without the key"]
+# Articles published elsewhere, newest first: date, title, address, one line about it
+PUBLISHED = [
+    ("2026-11-08", "Kubernetes pods stuck in Pending? How to troubleshoot them", "https://reclear.io/blog/kubernetes-pods-stuck-pending",
+     "Read the scheduler event that names the cause, and fix the cases that never clear on their own."),
+    ("2026-05-10", "Automating multi-region DNS failover with AWS Lambda and Route 53", "https://reclear.io/blog/how-to-automate-multi-region-failover-aws-lambda-route53",
+     "Use health checks and Lambda functions so that failover does not wait for a person."),
+    ("2026-04-20", "DIY Kubernetes vs. managed platform engineering", "https://reclear.io/blog/the-shift-from-diy-kubernetes-to-managed-platform-engineering",
+     "Why running your own clusters creates outages and extra work, and what a managed platform changes."),
+    ("2026-04-19", "Implementing zero-trust architecture in SaaS", "https://reclear.io/blog/implementing-zero-trust-architecture-in-saas",
+     "Moving past the VPN, based on NIST SP 800-207."),
+    ("2026-04-05", "Multi-cloud connectivity: AWS, Azure and GCP", "https://reclear.io/blog/2026-architects-guide-multi-cloud-connectivity",
+     "How the three clouds connect, what the traffic costs and how to secure it."),
 ]
 PAGE_FOR = {src: url for src, url, _, _ in LESSONS}
 PAGE_FOR |= {LINUX + "README.md": "linux/", CH4 + "README.md": "linux/#chapter-4"}
@@ -204,19 +219,38 @@ def articles():
         page(here, f"{title} | Abioye Oyatoye", description, main)
 
 
+def published(items):
+    rows = "".join(
+        f'<li><time datetime="{d}">{date.fromisoformat(d).strftime("%-d %B %Y")}</time>'
+        f'<h3><a href="{u}">{html.escape(t)}</a></h3><p>{html.escape(about)}</p></li>' for d, t, u, about in items)
+    return f'<ul class="articles">{rows}</ul>'
+
+
+def writing_page():
+    rows = "".join(f'<li><h3><a href="{{{{root}}}}{u}">{html.escape(t)}</a></h3><p>{html.escape(about)}</p></li>'
+                   for (_, u, about), t in zip(ARTICLES, WRITEUP_TITLES))
+    text = (SITE / "pages/writing.html").read_text()
+    text = text.replace("{{writeups}}", f'<ul class="articles">{rows}</ul>').replace("{{articles_all}}", published(PUBLISHED))
+    page("writing/", "Articles and writeups | Abioye Oyatoye",
+         "Security writeups and cloud engineering articles by Abioye Oyatoye.", text)
+
+
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(SITE / "assets", OUT / "assets")
     page("", "Abioye Oyatoye | Security engineer",
          "Security engineer who tests web apps and APIs, proves what is wrong and shows developers the fix.",
-         (SITE / "pages/home.html").read_text(), "home")
+         (SITE / "pages/home.html").read_text().replace("{{articles_latest}}", published(PUBLISHED[:3])), "home")
+    writing_page()
+    page("cv/", "CV | Abioye Oyatoye", "Experience, skills and training of Abioye Oyatoye, security engineer.",
+         (SITE / "pages/cv.html").read_text(), "cvpage")
     page("linux/", "Linux for security beginners | Abioye Oyatoye",
          "Free Linux lessons with videos, notes, labs and challenges.", (SITE / "pages/linux.html").read_text())
     page("404.html", "Page not found | Abioye Oyatoye", "Page not found.", (SITE / "pages/404.html").read_text())
     lessons()
     articles()
     (OUT / ".nojekyll").touch()
-    urls = [""] + ["linux/"] + [u for _, u, _, _ in LESSONS] + [u for _, u, _ in ARTICLES]
+    urls = ["", "writing/", "cv/", "linux/"] + [u for _, u, _, _ in LESSONS] + [u for _, u, _ in ARTICLES]
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                      + "".join(f"<url><loc>{URL}{u}</loc></url>" for u in urls) + "</urlset>\n")
     if warnings:
