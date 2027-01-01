@@ -1,309 +1,170 @@
-# **Live Demo Scripts, and Practical Insights** 
----
+# Lab: Search and Inspect Packages
 
-### **2.3. Searching for Packages (Deep Dive)**  
-Searching for packages efficiently is critical for finding the right tools and understanding their dependencies. Here’s how to master it:
+*Chapter 4, part 2. Updated January 2027.*
 
----
+[Watch the video](https://www.youtube.com/watch?v=F43gAqNcwZs) | [Part 1: apt basics](01-Tutorial_Handling_Software_Packages-Kali-Linux.md) | [All lessons](../README.md)
 
-#### **1. Basic Search (`apt search`)**  
-**Command:**  
+> **Correction:** an earlier version of this page used `apt show -o json` and a package called `python3-apt-json`. They don't work, so this version uses `dpkg-query` instead.
+
+Version numbers in the sample output will differ on your machine.
+
+## 1. Search
+
 ```bash
-apt search <keyword>
-```  
-**What It Does:**  
-- Searches package **names and descriptions** in enabled repositories.  
-- Returns partial matches (e.g., searching "snort" also shows "fwsnort").  
-
-**Live Demo Script:**  
-```bash
-# Search for network scanning tools:
-apt search "network scanner"
-
-# Narrow down to Nmap:
-apt search "nmap"
-```  
-**Output Explanation:**  
+sudo apt update
+apt search nmap
 ```
-nmap/stable 7.80+dfsg1-2 amd64
-  Network exploration tool and security scanner
-```  
-- **Package Name:** `nmap`  
-- **Version:** `7.80`  
-- **Description:** Brief summary of functionality.  
 
-**Pro Tip:**  
-- Use quotes (`"network scanner"`) for multi-word searches to avoid partial matches.  
+Search looks at names **and** descriptions. To search names only:
 
----
-
-#### **2. Detailed Package Info (`apt show`)**  
-**Command:**  
 ```bash
-apt show <package>
-```  
-**Key Details Revealed:**  
-- **Version** and **repository** (e.g., `kali-rolling/main`).  
-- **Dependencies** (critical for troubleshooting).  
-- **Install size** and **download size**.  
+apt search --names-only nmap
+```
 
-**Live Demo Script:**  
+With several words, `apt` shows packages that match all of them:
+
 ```bash
-# Show detailed info about Nmap:
+apt search network scanner
+```
+
+## 2. Inspect before you install
+
+```bash
 apt show nmap
-```  
-**Key Output Sections:**  
 ```
-Package: nmap  
-Version: 7.80+dfsg1-2  
-Priority: optional  
-Section: net  
-Maintainer: Kali Developers <devel@kali.org>  
-Depends: libc6 (>= 2.15), libgcc1 (>= 1:3.0), libstdc++6 (>= 5.2)  
-Download-Size: 1,234 kB  
-APT-Sources: http://http.kali.org/kali kali-rolling/main amd64 Packages  
-Description: Network exploration tool and security scanner  
- Nmap ("Network Mapper") is a free and open-source utility for network discovery...  
-```  
-**When to Use This:**  
-- Before installing a package to check dependencies.  
-- To verify if a tool is officially maintained (e.g., `Maintainer: Kali Developers`).  
 
----
+The lines to read first:
 
-#### **3. Listing Installed Packages (`apt list --installed`)**  
-**Command:**  
+| Line | What it tells you |
+|---|---|
+| `Version` | The version you would get |
+| `Maintainer` | Who looks after the package |
+| `Depends` | What else it needs |
+| `Installed-Size` | The disk space it needs |
+| `APT-Sources` | The repository it comes from |
+
+To compare your installed version with the available one:
+
 ```bash
-apt list --installed
-```  
-**Flags:**  
-- `--upgradable`: Show only packages with updates available.  
-- `--all-versions`: List all versions (useful for downgrading).  
+apt policy nmap
+```
 
-**Live Demo Script:**  
+## 3. See what you have
+
 ```bash
-# List all installed packages:
-apt list --installed | less  # Paginate results
-
-# Check for upgradable packages:
+apt list --installed | less
 apt list --upgradable
-```  
-**Output Format:**  
-```
-nmap/now 7.80+dfsg1-2 amd64 [installed,local]
-```  
-- `[installed]`: Currently installed.  
-- `[upgradable]`: New version available.  
-
-**Pro Tip:**  
-- Pipe to `grep` to find specific packages:  
-  ```bash
-  apt list --installed | grep "python"
-  ```  
-
----
-
-#### **4. Advanced Search with `dpkg`**  
-For deeper analysis of installed packages:  
-```bash
-# List files installed by a package:
-dpkg -L nmap
-
-# Find which package owns a file:
-dpkg -S /usr/bin/nmap
-```  
-**Use Case:**  
-- Debugging missing files or conflicts.  
-
----
-
-### **Live Demo Walkthrough**  
-**Scenario:** You need a password-cracking tool but don’t know the exact package name.  
-
-1. **Search for Candidates:**  
-   ```bash
-   apt search "password crack"
-   ```  
-   - Note `john` (John the Ripper) in the results.  
-
-2. **Inspect the Package:**  
-   ```bash
-   apt show john
-   ```  
-   - Verify dependencies like `libssl-dev`.  
-
-3. **Check if Already Installed:**  
-   ```bash
-   apt list --installed | grep "john"
-   ```  
-
-4. **Install:**  
-   ```bash
-   sudo apt install john -y
-   ```  
-
----
-
-### **Common Pitfalls & Fixes**  
-1. **"Package Not Found" Error:**  
-   - Update repositories first:  
-     ```bash
-     sudo apt update
-     ```  
-
-2. **Too Many Results?**  
-   - Narrow down with `grep`:  
-     ```bash
-     apt search "scan" | grep "network"
-     ```  
-
-3. **Outdated Info:**  
-   - `apt show` relies on cached data. Refresh with:  
-     ```bash
-     sudo apt update
-     ```  
-
----
-
-### **Summary Cheat Sheet**  
-| Command | Use Case |  
-|---------|----------|  
-| `apt search <keyword>` | Find packages by name/description |  
-| `apt show <package>` | View detailed metadata |  
-| `apt list --installed` | Audit installed packages |  
-| `dpkg -L <package>` | List files installed by a package |  
-
-**Next Steps:**  
-- Practice searching for `metasploit` and inspect its dependencies.  
-- Try finding which package provides `ifconfig` (hint: use `apt search "net-tools"`).  
-
-
-
----
-
----
-
----
-
----
-
-### **5. Advanced Output Filtering (Live Demo)**  
-*For intermediate users who need to parse `apt` output like a sysadmin.*
-
-#### **5.1. Filtering with `grep`**  
-**Use Case:** Isolate specific details from noisy output.  
-
-```bash
-# Find all installed security tools:
-apt list --installed | grep -E "(security|pentest)"
-
-# Search for packages with "gui" in name but exclude "lib":
-apt search "gui" | grep -v "lib"
-```  
-**Flags Explained:**  
-- `-E`: Extended regex (for OR conditions).  
-- `-v`: Invert match (exclude patterns).  
-
----
-
-#### **5.2. Precision Extraction with `awk`**  
-**Use Case:** Extract specific columns (e.g., only package names and versions).  
-
-```bash
-# List upgradable packages (name + version only):
-apt list --upgradable | awk -F'/' '{print $1, $3}'
-
-# Parse `apt show` output for dependencies:
-apt show nmap | awk '/^Depends:/ {print $2}'
-```  
-**Breakdown:**  
-- `-F'/'`: Sets `/` as a field separator.  
-- `$1, $3`: Prints 1st (name) and 3rd (version) fields.  
-
----
-
-#### **5.3. JSON Parsing with `jq`**  
-*Requires `apt-json` output (install with `sudo apt install python3-apt-json`).*  
-
-**Step 1: Generate JSON Output**  
-```bash
-# Convert `apt show` to JSON:
-apt show nmap -o json | jq .
-```  
-
-**Step 2: Filter Key Fields**  
-```bash
-# Extract only description and dependencies:
-apt show nmap -o json | jq '{description: .Description, deps: .Depends}'
-```  
-**Output:**  
-```json
-{
-  "description": "Network exploration tool...",
-  "deps": ["libc6 (>= 2.15)", "libgcc1..."]
-}
-```  
-
-**Real-World Example:**  
-```bash
-# Compare versions of all installed Python packages:
-apt list --installed | grep "python" | awk -F'/' '{print $1}' | xargs -I{} apt show {} -o json | jq '{name: .Package, version: .Version}'
-```  
-
----
-
-### **Live Demo Scenario**  
-**Goal:** Find all installed networking tools, check for updates, and export as JSON.  
-
-```bash
-# Step 1: List installed networking packages
-apt list --installed | grep -E "(net|scan|nmap)" | awk -F'/' '{print $1}' > networking_packages.txt
-
-# Step 2: Check upgradable versions
-cat networking_packages.txt | xargs -I{} apt show {} | awk '/Package|Version|upgradable/ {print}'
-
-# Step 3: Export to JSON (for automation)
-cat networking_packages.txt | xargs -I{} apt show {} -o json | jq '{package: .Package, current: .Version, latest: (if .APT_Sources then .APT_Sources[0].Version else "N/A" end)}' > versions.json
-```  
-
-**Output (`versions.json`):**  
-```json
-{
-  "package": "nmap",
-  "current": "7.80+dfsg1-2",
-  "latest": "7.92+dfsg1-1"
-}
+apt list --installed | grep python
 ```
 
----
+`apt` may warn that it "does not have a stable CLI interface". That means its output can change, so use `dpkg-query` in scripts (section 6).
 
-### **6. Pro Tips for Power Users**  
-1. **Regex Searches:**  
-   ```bash
-   apt search ".*sql.*"  # Matches "mysql", "postgresql", etc.
-   ```  
+## 4. Connect files to packages
 
-2. **Parallel Upgrades:**  
-   ```bash
-   sudo apt-get update && sudo apt-get upgrade -y | parallel -j 4
-   ```  
-   *(Requires `parallel` installed: `sudo apt install parallel`)*  
+```bash
+dpkg -L nmap               # Files that belong to nmap
+dpkg -S /usr/bin/nmap      # The package that owns this file
+```
 
-3. **Audit Dependencies:**  
-   ```bash
-   apt-cache depends --recurse metasploit | grep -E "^ [^ ]" | sort -u
-   ```  
+This is useful in an investigation. If no package owns a program in a system folder, find out how it got there.
 
----
+To search packages you have **not** installed, use `apt-file`:
 
-### **Cheat Sheet: Advanced Filtering**  
-| Command | Purpose |  
-|---------|---------|  
-| `grep -v "test"` | Exclude test packages |  
-| `awk '{print $1}'` | Extract first column |  
-| `jq '.Package'` | Parse JSON package name |  
-| `xargs -I{}` | Pass output as arguments |  
+```bash
+sudo apt install apt-file
+sudo apt-file update
+apt-file search bin/ifconfig
+```
 
-**Next Steps:**  
-- Practice parsing `apt-cache policy <pkg>` output with `awk`.  
-- Explore `apt-file` to search for files within packages (`sudo apt install apt-file`).
+## 5. Walkthrough: find a password cracker
+
+You need a password cracker but don't know the package name.
+
+```bash
+apt search password crack       # 1. Find candidates
+apt show john                   # 2. Inspect one
+apt policy john                 # 3. Is it already installed?
+sudo apt install john           # 4. Install it
+```
+
+Only crack passwords that you own or have written permission to test.
+
+## 6. Output for scripts
+
+### Names and versions
+
+```bash
+dpkg-query -W -f '${Package} ${Version}\n' | head
+```
+
+### Upgradable packages
+
+```bash
+apt list --upgradable 2>/dev/null | awk -F'[/ ]' 'NR>1 {print $1, $3}'
+```
+
+| Part | Meaning |
+|---|---|
+| `-F'[/ ]'` | Splits each line at a slash or a space |
+| `NR>1` | Skips the "Listing..." heading |
+| `$1, $3` | Prints the name and the new version |
+
+### One field
+
+```bash
+dpkg-query -W -f '${Depends}\n' nmap
+```
+
+### JSON
+
+`apt` has no option for JSON package details. Build it from `dpkg-query`, then let `jq` check and format it:
+
+```bash
+sudo apt install jq
+dpkg-query -W -f '{"package":"${Package}","version":"${Version}"}\n' | jq -s . > packages.json
+jq '.[] | select(.package == "nmap")' packages.json
+```
+
+Keep a file like this from a clean machine. Later, you can compare it with a new one to see what changed.
+
+## 7. Dependencies
+
+```bash
+apt-cache depends metasploit-framework      # What it needs
+apt-cache rdepends nmap                     # What needs nmap
+```
+
+Don't pipe an upgrade into `parallel` to make it faster. It doesn't speed up `apt`, and it hides the questions `apt` asks.
+
+## Challenge
+
+1. Which package provides `ifconfig`?
+2. Which package owns `/usr/bin/passwd`?
+3. Save a JSON list of your packages, install `htop`, then prove what changed.
+
+<details>
+<summary>Show the answers</summary>
+
+1. `net-tools`. Use `apt-file search bin/ifconfig`.
+2. `passwd`. Use `dpkg -S /usr/bin/passwd`.
+3. Run these commands. If you already have `htop`, pick another small package:
+
+```bash
+dpkg-query -W -f '{"package":"${Package}","version":"${Version}"}\n' | jq -s . > before.json
+sudo apt install htop
+dpkg-query -W -f '{"package":"${Package}","version":"${Version}"}\n' | jq -s . > after.json
+diff before.json after.json
+```
+
+</details>
+
+## Quick reference
+
+| Command | Use |
+|---|---|
+| `apt search <word>` | Find packages |
+| `apt show <package>` | Read the details |
+| `apt policy <package>` | Compare installed and available versions |
+| `dpkg -L <package>` | List a package's files |
+| `dpkg -S <file>` | Find the package that owns a file |
+| `dpkg-query -W -f '...'` | Get output for a script |

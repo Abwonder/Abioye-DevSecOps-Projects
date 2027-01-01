@@ -1,176 +1,203 @@
-# Advanced Networking with the `ip` Command  
-*A modern replacement for `ifconfig`, `route`, and `arp`.*  
+# Chapter 3: Linux Networking
 
-🔗 **GitHub Repository**: [Your-Repo-Link](#) *(Replace with your actual GitHub link)*  
+[All lessons](../README.md)
+
+| Lesson | Video | Notes |
+|---|---|---|
+| `ifconfig` vs. `ip` | [Watch](https://www.youtube.com/watch?v=9zNzlEYj0-8) | [Basics](Lesson_doc.md), then the advanced commands below |
+| IP and MAC spoofing | [Watch](https://www.youtube.com/watch?v=rR4VIGYjEmE) | [Python simulator](Ipdoc-YouTube.md) |
+| DNS | [Watch](https://www.youtube.com/watch?v=ekiTRT8xwNs) | [Tutorial](dns_tutorial.md), [lab](dns_labSetUp.md), [deep dive](dns_TeachingMaterial.md) |
 
 ---
 
-## 1. Advanced Interface Management (`ip link`)  
+# Advanced networking with `ip`
 
-### View Detailed Interface Info  
+`ip` replaces `ifconfig`, `route` and `arp`. Start with the [basics](Lesson_doc.md) if it is new to you.
+
+**Before you begin**
+
+- Use a virtual machine. Some of these commands can cut your network connection.
+- Replace `eth0` and the addresses with your own. Run `ip addr` to see them.
+- Changes made with `ip` disappear after a restart.
+- Use them only on networks you own or have permission to test.
+
+## 1. Interfaces
+
+### See traffic and errors
 
 ```bash
-ip -s link show eth0  # Stats (packets, errors, drops)
+ip -s link show eth0
 ```
 
-**ip -s**: Show statistics (packets, errors, drops)
-**link**: Work with network interfaces
-**show eth0**: Display info for the eth0 interface
-**Example output**: Shows bytes transferred, errors, link state (UP/DOWN), MAC address
+`-s` adds statistics: bytes, packets, errors and dropped packets.
 
-### Change MAC Address (Temporarily)
+### Change the MAC address for now
 
 ```bash
-ip link set dev eth0 address 00:11:22:33:44:55
-```
-**set**: Modify interface settings
-**dev eth0**: Specify the network device
-**address**: Change the MAC address
-**Note**: Change resets after reboot. For permanent change, edit /etc/network/interfaces
-
-### Set MTU (Jumbo Frames, VPNs)
-
-```bash
-ip link set dev eth0 mtu 9000
+sudo ip link set dev eth0 down
+sudo ip link set dev eth0 address 02:11:22:33:44:55
+sudo ip link set dev eth0 up
 ```
 
-mtu 9000: Set Maximum Transmission Unit size
-When to use: For jumbo frames (high-speed networks) or VPN tuning
-Typical values: 1500 (default), 9000 (jumbo frames)
+An address starting with `02` is marked as locally set, so it doesn't pretend to belong to a hardware maker. Some virtual machine networks block a changed address.
 
-
-## 2. Multiple IPs & Virtual Interfaces
-
-Add Secondary IPs
+### Change the MTU
 
 ```bash
-ip addr add 192.168.1.20/24 dev eth0 label eth0:1
+sudo ip link set dev eth0 mtu 1400
 ```
 
-### Create VLAN Interfaces
+MTU is the largest packet the interface sends. The usual value is 1500. VPNs often need less. "Jumbo frames" use 9000, but only work if every device on the path supports them.
+
+## 2. Extra addresses and VLANs
+
+### Add a second address
 
 ```bash
-ip link add link eth0 name eth0.100 type vlan id 100
-ip addr add 192.168.100.1/24 dev eth0.100
-ip link set eth0.100 up
+sudo ip addr add 192.168.1.20/24 dev eth0
 ```
 
-## 3. Advanced Routing (ip route)
-
-Policy-Based Routing (Multiple Tables)
+### Create a VLAN interface
 
 ```bash
-# Add a custom routing table (e.g., table 100)
-echo "100 custom_table" >> /etc/iproute2/rt_tables
-ip route add 10.0.0.0/24 via 192.168.1.1 table custom_table
-ip rule add from 192.168.1.10 lookup custom_table  # Force traffic from IP to use table
+sudo ip link add link eth0 name eth0.100 type vlan id 100
+sudo ip addr add 192.168.100.1/24 dev eth0.100
+sudo ip link set eth0.100 up
 ```
 
-### Load Balancing (Multipath Routes)
+## 3. Routing
+
+### Send one address through its own routing table
 
 ```bash
-ip route add default scope global nexthop via 192.168.1.1 dev eth0 weight 1 \
-nexthop via 192.168.2.1 dev eth1 weight 1
+sudo ip route add 10.0.0.0/24 via 192.168.1.1 table 100
+sudo ip rule add from 192.168.1.10 table 100
+ip route show table 100
 ```
 
-## 4. Network Namespaces (Isolation)
+### Share traffic between two gateways
 
-Create/List Namespaces
+This needs two working connections. It fails if you already have a default route, so check with `ip route` first.
 
 ```bash
-ip netns add ns1
+sudo ip route add default \
+  nexthop via 192.168.1.1 dev eth0 weight 1 \
+  nexthop via 192.168.2.1 dev eth1 weight 1
+```
+
+## 4. Network namespaces
+
+A namespace is a separate network inside one machine. Containers use them too.
+
+```bash
+sudo ip netns add ns1
 ip netns list
+sudo ip link set eth1 netns ns1
+sudo ip netns exec ns1 ip addr show
 ```
 
-### Move Interface to Namespace
+`eth1` disappears from your main network while it is in `ns1`. Delete the namespace to finish:
 
 ```bash
-ip link set eth1 netns ns1
-ip netns exec ns1 ip addr show  # Run commands inside ns1
+sudo ip netns del ns1
 ```
 
-## 5. Neighbor (ARP/NDP) Tricks (ip neigh)
+## 5. Neighbours (ARP)
 
-Static ARP Entry
-```bash
-ip neigh add 192.168.1.100 lladdr 00:11:22:33:44:55 dev eth0 nud permanent
-Flush Unreachable Entries
-```
+The neighbour table matches IP addresses to MAC addresses.
 
 ```bash
-ip neigh flush all
+ip neigh show
+sudo ip neigh replace 192.168.1.100 lladdr 02:11:22:33:44:66 dev eth0 nud permanent
 ```
 
-## 6. Traffic Control (QoS)
+A permanent entry can't be changed by a fake ARP reply, so it is one defence against ARP spoofing.
 
-View Interface Queues
+Clear the temporary entries:
+
+```bash
+sudo ip neigh flush dev eth0
+```
+
+## 6. Traffic control
+
 ```bash
 tc qdisc show dev eth0
+sudo tc qdisc add dev eth0 root tbf rate 1mbit burst 32kbit latency 400ms
 ```
 
-### Limit Bandwidth
+The second command limits `eth0` to about 1 Mbit per second. Remove the limit:
 
 ```bash
-tc qdisc add dev eth0 root tbf rate 1mbit burst 32kbit latency 400ms
+sudo tc qdisc del dev eth0 root
 ```
 
-## 7. Bridging (ip link + bridge)
+## 7. Bridges
 
-Create a Software Bridge
+A bridge joins interfaces like a network switch.
 
 ```bash
-ip link add name br0 type bridge
-ip link set eth0 master br0
-ip link set br0 up
+sudo ip link add name br0 type bridge
+sudo ip link set eth1 master br0
+sudo ip link set br0 up
 ```
 
-## 8. Monitoring with ss (Socket Statistics)
+Use a spare interface. Adding the one you are connected through will cut you off.
 
-Replace netstat -tulpn
-```bash
-ss -tulpn  # Show listening ports + processes
-```
+## 8. Connections with `ss`
 
-### Filter by State (e.g., ESTABLISHED)
+`ss` replaces `netstat`.
 
 ```bash
-ss -t state established
+sudo ss -tulpn                 # Listening ports and their programs
+ss -t state established        # Active TCP connections
 ```
 
-## 9. Real-World Scenarios
+Without `sudo`, you only see program names for your own processes.
 
-Diagnose Packet Drops
+## 9. More examples
+
+### Look for dropped packets
 
 ```bash
-ip -s link show eth0 | grep drops
-Force IPv6 Address
+ip -s link show eth0 | grep -A1 dropped
 ```
+
+### Add an IPv6 address
 
 ```bash
-ip -6 addr add 2001:db8::1/64 dev eth0
-Tunnel Setup (GRE Example)
-bash
-ip tunnel add gre1 mode gre remote 203.0.113.5 local 198.51.100.10 ttl 255
-ip link set gre1 up
-ip addr add 10.0.0.1/30 dev gre1
+sudo ip -6 addr add 2001:db8::1/64 dev eth0
 ```
 
-## 10. Scripting with ip
+### Create a GRE tunnel
 
-JSON Output (for automation)
+Both ends need a matching setup. GRE does not encrypt traffic.
+
 ```bash
-ip -j addr show eth0 | jq .  # Requires `jq`
+sudo ip tunnel add gre1 mode gre remote 203.0.113.5 local 198.51.100.10 ttl 255
+sudo ip link set gre1 up
+sudo ip addr add 10.0.0.1/30 dev gre1
 ```
 
-# Key Takeaways
-ip > ifconfig: Far more granular control (VLANs, namespaces, policy routing)
+## 10. Output for scripts
 
-#### *Think in Objects: link (L2), addr (L3), route (L3 forwarding)*
+```bash
+ip -j addr show eth0 | jq .
+```
 
-Combine Tools: Use ip + tc (QoS), ip + ss (monitoring)
+`-j` prints JSON. Install `jq` with `sudo apt install jq`.
 
-❓ Need more? Explore:
+## Remember
 
-[Linux iproute2 Official Docs](https://baturin.org/docs/iproute2/)
+| Command | Works with |
+|---|---|
+| `ip link` | Interfaces |
+| `ip addr` | Addresses |
+| `ip route` | Routes |
+| `ip neigh` | Neighbours (ARP) |
+| `ss` | Connections |
+| `tc` | Traffic limits |
 
-GitHub Repository (Add your repo link here)
+More detail: [iproute2 guide](https://baturin.org/docs/iproute2/)
+
+**Next:** [Chapter 4: managing software](../Chapter_04-Handling-Packages-in-Linux/README.md)

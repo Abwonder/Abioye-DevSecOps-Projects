@@ -1,5 +1,7 @@
 # DNS Tutorial: Understanding the Domain Name System
 
+[Watch the video](https://www.youtube.com/watch?v=ekiTRT8xwNs) | [Lab](dns_labSetUp.md) | [Deep dive](dns_TeachingMaterial.md) | [Chapter 3](README.md)
+
 ## What is DNS?
 
 DNS (Domain Name System) is often called the "phonebook of the internet." It translates human-friendly domain names (like www.example.com) into machine-readable IP addresses (like 192.0.2.1).
@@ -95,6 +97,10 @@ Common DNS record types:
    whois example.com
    ```
 
-![DNS Resolution 1](./Assets/DnsResolution.png "DNS Resolution Teaching")
+On Kali, install them with:
 
-![DNS Resolution 2](./Assets/DnsResolution2.png "DNS Resolution Teaching")
+```bash
+sudo apt install bind9-dnsutils whois
+```
+
+**Next:** [DNS lab](dns_labSetUp.md)

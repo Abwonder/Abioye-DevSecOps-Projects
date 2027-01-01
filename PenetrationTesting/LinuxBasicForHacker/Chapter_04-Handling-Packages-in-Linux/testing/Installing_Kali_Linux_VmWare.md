@@ -1,5 +1,7 @@
 # Setting Up Kali Linux on VMware
 
+[Back to Chapter 4](../README.md)
+
 ## Step 1: Downloading Kali Linux ISO
 
 To install Kali Linux, we first need the installation file (ISO).
@@ -17,7 +19,7 @@ To install Kali Linux, we first need the installation file (ISO).
 
 ![download_ISO file](assets/03_download_Iso.png)
 
-> 💡 **Tip:** After downloading, the file may be in `.7z` format. Use tools like **WinRAR** or **7-Zip** to extract it.
+> 💡 **Tip:** This guide uses the **Installer** ISO, which needs no extracting. If your file ends in `.7z`, you downloaded the ready-made virtual machine instead.
 
 ![save](assets/04_saveExplorerfile.png)
 ---
@@ -79,13 +81,13 @@ Before completing the setup:
 3. Set **Processors**:
    - 2 processors and 2 cores per processor
   
-![Processor](asset/16_SettingProcessor.png)
+![Processor](assets/16_SettingProcessor.png)
 
 4. Set **Network Adapter**:
    - Choose **Custom: Specific virtual network**
    - Select VMnet with **NAT** to share the host’s IP address
   
-![settingNetwork](assets/17_setting Network.png)
+![settingNetwork](assets/17_setting%20Network.png)
 
 5. Click **Close**, then **Finish**.
 
@@ -171,8 +173,6 @@ Before completing the setup:
 
 ![](assets/40_configure_gdm.png)
 
-![](assets/40_configure_gdm.png)
-
 ![](assets/41_installations.png)
 
 9. Install **GRUB bootloader**:
@@ -215,8 +215,8 @@ Install the VmTool, click on it, and allow the installation to proceed.
 After first login:
 
 ```bash
-sudo apt update && sudo apt upgrade -y
-````
+sudo apt update && sudo apt full-upgrade -y
+```
 
 ![](assets/51_UpdateCombine.png)
 
@@ -259,7 +259,7 @@ Then restart the virtual machine.
 ### 1. Check for Updates:
 
 ```bash
-sudo apt update && sudo apt upgrade -y
+sudo apt update && sudo apt full-upgrade -y
 ```
 
 ![](assets/57_checkUpdate.png)
@@ -288,20 +288,20 @@ ping -c 4 google.com
 
 To install **Visual Studio Code** on Kali Linux:
 
-👉 A detailed guide is available [here](https://code.visualstudio.com/docs/setup/linux) or install using terminal:
-
-```bash
-sudo apt install code -y
-```
-
-OR
+Follow [Microsoft's guide](https://code.visualstudio.com/docs/setup/linux), or use the script below. It follows the same steps.
 
 Download this Bash script, open the directory on the terminal, and grant it execution permissions:
 
 [Download Here](vsCode_Installer.sh)
 
 ```bash
-sudo chmod u+x vsCode_Installer.sh
+chmod u+x vsCode_Installer.sh
+```
+
+Read the script before you run it, as you should with any script that needs `sudo`:
+
+```bash
+less vsCode_Installer.sh
 ```
 
 Now, run the script:
