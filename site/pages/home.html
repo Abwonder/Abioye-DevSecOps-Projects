@@ -1,0 +1,103 @@
+<section class="hero">
+  <div class="intro">
+    <h1>I find the hole, prove it, and show your developers the fix.</h1>
+    <p>I’m Abioye Oyatoye, a security engineer. I test web apps and APIs, harden cloud systems, and automate the checks that people forget.</p>
+    <p class="actions"><a class="button" href="{{root}}assets/sample-security-report.pdf">Read a sample report (PDF)</a> <a href="#contact">Contact me</a></p>
+  </div>
+  <div class="finding" id="finding">
+    <div class="picker" role="group" aria-label="Choose a finding">
+      <button type="button" data-case="token" aria-pressed="true">Forged login</button>
+      <button type="button" data-case="command" aria-pressed="false">Injected command</button>
+      <button type="button" data-case="invoice" aria-pressed="false">Another user’s invoice</button>
+    </div>
+    <div class="exchange" aria-live="polite">
+      <p class="say" data-say>A stranger writes their own login token, claiming to be an admin.</p>
+      <pre tabindex="0"><code data-request>POST /api/auth/refresh
+Authorization: Bearer &lt;header&gt;.&lt;sub:2, role:admin&gt;.forged</code></pre>
+      <div class="reply" data-state="open">
+        <strong data-status>200 OK</strong>
+        <span data-result>The server signs it. They are now an admin.</span>
+      </div>
+      <pre tabindex="0" class="change"><code data-code>claims = jwt.decode(old);</code></pre>
+    </div>
+    <button type="button" class="fix" data-fix aria-pressed="false">Apply the fix</button>
+    <p class="note">Real results from my sample report. The target was a practice app on my own computer.</p>
+  </div>
+</section>
+
+<section class="band" id="work">
+  <h2>Selected work</h2>
+  <ol class="work">
+    <li class="lead">
+      <h3><a href="{{root}}writing/six-vulnerabilities/">Six vulnerabilities in one React, Node and Supabase app</a></h3>
+      <p>Each mistake looked small. Together, they let me become an admin and read the whole database. This writeup follows the chain and gives the fix for each step.</p>
+      <p class="kind">Writeup of a production app. The company is not named.</p>
+    </li>
+    <li class="lead">
+      <h3><a href="{{root}}writing/padding-oracle/">Reading encrypted pastes without the key</a></h3>
+      <p>The encryption was strong. The error message was not. I used it to recover the text one byte at a time.</p>
+      <p class="kind">Writeup of a challenge app.</p>
+    </li>
+    <li>
+      <h3><a href="https://github.com/Abwonder/APIsec_pentest_labsetup">API testing lab in one script</a></h3>
+      <p>Bash scripts that turn a fresh Kali machine into an API testing lab, with Burp Suite, Postman, Arjun, Kiterunner and JWT Tool.</p>
+      <p class="kind">Code on GitHub</p>
+    </li>
+    <li>
+      <h3><a href="https://github.com/Abwonder/Abioye-DevSecOps-Projects/tree/main/DevSecOps/1.Cache-Poisoning-Lab">Web cache poisoning lab</a></h3>
+      <p>Four virtual machines with HAProxy, Varnish and Nginx, for practising cache attacks safely.</p>
+      <p class="kind">Code on GitHub</p>
+    </li>
+    <li>
+      <h3><a href="https://abwonder.github.io/docs-as-code-lab/">Developer docs with tests</a></h3>
+      <p>Documentation for a fictional incident API, with runnable examples, contract tests and automatic deployment. Built with AI assistance.</p>
+      <p class="kind">Live site</p>
+    </li>
+  </ol>
+</section>
+
+<section class="course">
+  <div>
+    <h2>I teach what I use</h2>
+    <p>Linux for security beginners is my free video series on HackTerminuX. Every lesson comes with something to try, and the newest notes end with a challenge.</p>
+    <p><a class="button" href="{{root}}linux/">See the Linux lessons</a></p>
+  </div>
+  <ul>
+    <li><a href="{{root}}linux/ip-basics/">ifconfig vs. ip</a></li>
+    <li><a href="{{root}}linux/dns-tutorial/">How DNS works</a></li>
+    <li><a href="{{root}}linux/apt-guide/">Managing software without breaking Kali</a></li>
+  </ul>
+</section>
+
+<section class="band" id="experience">
+  <h2>Experience</h2>
+  <ol class="jobs">
+    <li><p class="when">Mar 2026 to now</p><div><h3>Security Engineer, MyNexTable</h3><p>Lead penetration testing across web, API, mobile and database. Harden cloud infrastructure, write incident runbooks and monitor performance with Datadog.</p></div></li>
+    <li><p class="when">Jan 2026 to now</p><div><h3>Co-founder, Reclear</h3><p>Write developer guides on infrastructure, security and AI governance for client companies.</p></div></li>
+    <li><p class="when">Jan to Dec 2026</p><div><h3>Security Engineer and Solution Architect, RentCrib</h3><p>Contract. Assessed APIs against the OWASP API Security Top 10 and gave the engineers steps to reproduce and fix each finding.</p></div></li>
+    <li><p class="when">Aug 2025 to Dec 2026</p><div><h3>Security Engineer, VigorCare</h3><p>Contract. Built the web and API testing plan for a telehealth platform. Reviewed its dashboard, database design, messaging and payment logic.</p></div></li>
+    <li><p class="when">Oct 2023 to Apr 2026</p><div><h3>DevOps Specialist and Cyber Threat Analyst, CyberSOC Africa</h3><p>Started as an intern. Wrote Microsoft Sentinel queries, tuned SIEM and EDR tools, and tested client systems. Built a Python monitor that checked client websites, saved evidence and opened tickets automatically.</p></div></li>
+    <li><p class="when">Sep 2022 to Nov 2023</p><div><h3>SOC and Penetration Testing Intern, ThinkCyber Nigeria</h3><p>Analysed logs and network traffic, and completed penetration testing labs.</p></div></li>
+  </ol>
+</section>
+
+<section class="band skills" id="skills">
+  <h2>Skills and training</h2>
+  <dl>
+    <div><dt>Application testing</dt><dd>Web, API and mobile testing, access control, login tokens, business logic, source code review. Burp Suite, ZAP, Nuclei, Nmap, Postman, SQLMap.</dd></div>
+    <div><dt>Cloud and DevSecOps</dt><dd>DigitalOcean, Cloudflare, AWS, Docker, Linux and SSH hardening, GitHub Actions, secret scanning with Gitleaks and TruffleHog.</dd></div>
+    <div><dt>Detection</dt><dd>Microsoft Sentinel, KQL, SIEM and EDR tuning, threat hunting, log analysis, Datadog.</dd></div>
+    <div><dt>Code</dt><dd>Python, Bash, JavaScript, SQL.</dd></div>
+    <div><dt>Training</dt><dd>OSCP in progress. SOC Analyst and Penetration Testing certificates, ThinkCyber Nigeria. API security training, APIsec University.</dd></div>
+    <div><dt>Education</dt><dd>MSc Biological Sciences, University of Cape Town, as a Mastercard Foundation Scholar. BSc, Federal University of Agriculture, Abeokuta.</dd></div>
+  </dl>
+</section>
+
+<section class="contact" id="contact">
+  <img src="{{root}}assets/abioye.png" width="150" height="150" alt="Abioye Oyatoye">
+  <div>
+    <h2>Need someone to test it before an attacker does?</h2>
+    <p>Write to me about a role or a project. I’m in Nigeria and work remotely.</p>
+    <p class="actions"><a class="button" href="mailto:abioyeoyatoye0955@gmail.com">Email me</a> <a href="https://www.linkedin.com/in/abioye-o/">Message me on LinkedIn</a></p>
+  </div>
+</section>

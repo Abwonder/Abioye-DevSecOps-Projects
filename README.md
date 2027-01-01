@@ -1,5 +1,7 @@
 # DevSecOps Portfolio
 
+**[Visit my website](https://abwonder.github.io/Abioye-DevSecOps-Projects/)** for my security writeups, a sample report and free Linux lessons.
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![GitHub stars](https://img.shields.io/github/stars/Abwonder/Aboiye-DevSecOps-Projects?style=social)](https://github.com/Abwonder/Aboiye-DevSecOps-Projects/stargazers)
 
 Welcome to my DevSecOps Portfolio! This repository is a collection of hands-on projects demonstrating my skills in development, security, and operations. Each project is designed to solve real-world problems, integrating secure coding practices, infrastructure automation, and vulnerability analysis. I created this portfolio to showcase my expertise for job applications in the DevSecOps field.
@@ -20,7 +22,7 @@ Below is a list of projects in this repository. Each has its own directory with 
 
 | Project Name                  | Description                                      | Technologies           | Directory          |
 |-------------------------------|--------------------------------------------------|------------------------|--------------------|
-| Cache Poisoning Lab           | A lab to exploit and secure cache poisoning vulnerabilities | Vagrant, Nginx, Varnish, HAProxy | [/cache-poisoning-lab](./1.Cache-Poisoning-Lab) |
+| Cache Poisoning Lab           | A lab to exploit and secure cache poisoning vulnerabilities | Vagrant, Nginx, Varnish, HAProxy | [/cache-poisoning-lab](./DevSecOps/1.Cache-Poisoning-Lab) |
 | Linux for Security Beginners  | Video lessons with notes and labs: terminal, networking, DNS and software | Kali Linux, Bash | [/LinuxBasicForHacker](./PenetrationTesting/LinuxBasicForHacker) |
 | *(Add more projects here)*    | *(Description)*                                  | *(Tech stack)*         | *(Link)*           |
 
