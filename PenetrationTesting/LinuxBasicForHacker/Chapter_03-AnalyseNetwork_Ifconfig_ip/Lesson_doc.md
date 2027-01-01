@@ -1,79 +1,70 @@
-## Segment 1: Analyzing Networks 
-**Key Tools**: ifconfig (legacy) → ip command (modern)
-1. **Legacy Tool**: ifconfig (Interface Configuration)
-Purpose: Displays and configures network interfaces (IP, MAC, MTU, etc.).
+# `ifconfig` vs. `ip`
+
+[Watch the video](https://www.youtube.com/watch?v=9zNzlEYj0-8) | [Chapter 3](README.md)
+
+Both tools show and change network settings. `ifconfig` is the old one, and many systems no longer install it. Learn `ip`, but recognise `ifconfig` when you meet it.
+
+Replace `eth0` and the addresses below with your own.
+
+## The old tool: `ifconfig`
 
 ```bash
-Usage Example:
-ifconfig      # Show all active interfaces
-ifconfig -a   # Show all interfaces (including inactive)
-ifconfig eth0 up/down   # Enable/disable an interface
-ifconfig eth0 192.168.1.10 netmask 255.255.255.0  # Assign IP manually
+ifconfig                 # Active interfaces
+ifconfig -a              # All interfaces
+sudo ifconfig eth0 up    # Turn an interface on
+sudo ifconfig eth0 192.168.1.10 netmask 255.255.255.0
 ```
 
+If it is missing, it comes from the `net-tools` package.
 
-**Limitations**:
-Deprecated in many Linux distros (replaced by ip).
-Less detailed than ip (e.g., no support for advanced routing).
-2. **Modern Tool**: ip (from iproute2 package)
-Purpose: More powerful replacement for ifconfig, route, and arp.
+## The modern tool: `ip`
 
-**Key Subcommands:**
-ip link: Manage network interfaces (MAC, state, MTU).
+### Interfaces
 
-```bash 
-ip link show          # List all interfaces
-ip link set eth0 up  # Enable interface
-
-ip addr: Configure IP addresses.
-ip addr show           # Show all IP addresses
-ip addr add 192.168.1.10/24 dev eth0  # Assign IP
-ip addr del 192.168.1.10/24 dev eth0  # Remove IP
-sudo ip addr del 192.168.163.150/24 dev eth0
-
-ip route: Manage routing tables
-
-ip route show        # Display routing table
-ip route add default via 192.168.1.1  # Set default gateway
-
-
-ip neigh: Manage ARP cache (neighbor tables)
-ip neigh show       # Show ARP table
-ip neigh flush dev eth0  # Clear ARP entries for eth0
-
-
-Advantages over ifconfig:
-Supports IPv6 natively.
-More granular control (e.g., multiple IPs per interface).
-Integrates routing/ARP management.
-3. Practical Use Cases
-Check Network Status:
-ip a   # Quick summary of interfaces and Ips
-```
-
-
-**Troubleshoot Connectivity:**
 ```bash
-ip route get 8.8.8.8  # Show path to a destination
+ip link show
+sudo ip link set eth0 up
 ```
 
+### Addresses
 
-**Replace ifconfig Completely:**
 ```bash
-alias ifconfig='ip a'  # For users accustomed to ifconfig
+ip addr show
+sudo ip addr add 192.168.1.10/24 dev eth0
+sudo ip addr del 192.168.1.10/24 dev eth0
 ```
 
-**4. Transition Tips**
-Old (ifconfig) → New (ip)
-```bash 
-ifconfig eth0 up → ip link set eth0 up
-ifconfig eth0 192.168.1.10 → ip addr add 192.168.1.10/24 dev eth0
-netstat -r → ip route show
+### Routes
+
+```bash
+ip route show
+ip route get 8.8.8.8                         # Which way would this go?
+sudo ip route add default via 192.168.1.1    # Set the gateway
 ```
 
-5. **Additional Tools**
-**ss (Socket Statistics)**: Replaces netstat for monitoring connections.
-ethtool: Query/modify NIC settings (speed, duplex).
+### Neighbours (ARP)
 
+```bash
+ip neigh show
+sudo ip neigh flush dev eth0
+```
 
-**Conclusion:** Use ip for modern Linux systems; ifconfig is outdated but may still be present for compatibility.
+## Old to new
+
+| Old | New |
+|---|---|
+| `ifconfig` | `ip addr` |
+| `ifconfig eth0 up` | `ip link set eth0 up` |
+| `ifconfig eth0 192.168.1.10 netmask 255.255.255.0` | `ip addr add 192.168.1.10/24 dev eth0` |
+| `route -n` or `netstat -r` | `ip route` |
+| `arp -a` | `ip neigh` |
+| `netstat -tulpn` | `ss -tulpn` |
+
+One difference: `ifconfig` **replaces** the address, while `ip addr add` adds another one.
+
+## Two more tools
+
+- `ss` shows network connections.
+- `ethtool` shows and changes network card settings, such as speed.
+
+**Next:** [Advanced `ip` commands](README.md#advanced-networking-with-ip)

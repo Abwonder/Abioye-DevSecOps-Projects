@@ -1,8 +1,20 @@
-# Python Script To Test IP
+# Python Script: IP and MAC Allowlist Simulator
+
+[Watch the video](https://www.youtube.com/watch?v=rR4VIGYjEmE) | [Chapter 3](README.md)
+
+This script only simulates a Wi-Fi access point that checks IP and MAC addresses. It connects to nothing and changes nothing. It shows why these addresses are weak proof of identity: both can be changed.
+
+Install what it needs, save the code as `simulator.py`, then run it:
 
 ```bash
+sudo apt install python3-netifaces
+python3 simulator.py
+```
+
+```python
 #!/usr/bin/env python3
 import netifaces
+import socket
 import sys
 from datetime import datetime
 
@@ -36,15 +48,16 @@ def display_network_interfaces():
         active_interfaces = []
         
         print("\nAvailable network interfaces:")
-        for i, iface in enumerate(interfaces):
+        for iface in interfaces:
             if iface != 'lo':  # Skip loopback
+                number = len(active_interfaces) + 1
                 try:
                     mac = get_mac_address(iface)
                     ip = get_ip_address(iface)
-                    print(f"{i+1}. {iface} - Current IP: {ip}, MAC: {mac}")
+                    print(f"{number}. {iface} - Current IP: {ip}, MAC: {mac}")
                     active_interfaces.append(iface)
                 except Exception as e:
-                    print(f"{i+1}. {iface} - Error reading details: {str(e)}")
+                    print(f"{number}. {iface} - Error reading details: {str(e)}")
                     continue
         
         if not active_interfaces:
@@ -166,8 +179,11 @@ def simulate_access_point():
         sys.exit(0)
 
 if __name__ == "__main__":
-    # Import socket here to avoid top-level import error if netifaces fails
-    import socket
     simulate_access_point()
 ```
-# *Check the video to see how to use it.*
+
+## The defence lesson
+
+Don't rely on an IP or MAC allowlist alone. Use strong Wi-Fi security, such as WPA3 or WPA2 with a strong password, and give each person their own login where you can.
+
+Practise spoofing only on a network you own or have permission to test.
